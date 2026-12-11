@@ -9,15 +9,37 @@ import hold from '$lib/hold.js';
 const maxItems = 5;
 
 /** @type {import('./$types').PageServerLoad} */
-export async function load({ request, params }) {
-  const { name } = (depot.options[params.configure_id] || {}).meta || {};
-  const account = (await auth.api.listUserAccounts({ headers: request.headers })).filter(e => e.providerId === params.configure_id).shift();
+export async function load({ request, params, url }) {
+  const provider = depot.options[params.configure_id] || {};
+  const { name } = provider.meta || {};
+  const mock = import.meta.env.MODE === 'testing'
+    && params.configure_id === 'dropbox'
+    && url.searchParams.get('test') === 'mockDropbox';
+  const account = mock ? {
+    id: 'mock_dropbox',
+    providerId: 'dropbox',
+    accountId: 'mock_dropbox',
+    userId: 'mock_user',
+  } : (await auth.api.listUserAccounts({ headers: request.headers })).filter(e => e.providerId === params.configure_id).shift();
 
   if (!account || !name)
   	return redirect(307, '/sources');
 
+  // Providers without selectable subsources (e.g. Dropbox) have no `repos`
+  // endpoint; return an account-only page so /sources/<id> can still link/unlink.
+  if (!provider.repos)
+  	return {
+		title: `Configure ${ name }`,
+		name,
+		account,
+		selected: [],
+		groups: [],
+		maxSize: depot.maxSize(),
+		maxItems: 0,
+	};
+
   const { accessToken } = await auth.api.getAccessToken({
-  	body: { providerId: account.providerId, accountId: account.accountId },
+  	body: { providerId: account.providerId, accountId: account.id, userId: account.userId },
   	headers: request.headers,
   });
   
@@ -77,7 +99,7 @@ export const actions = {
 		})));
 
 		const { accessToken } = await auth.api.getAccessToken({
-			body: { providerId: account.providerId, accountId: account.accountId },
+			body: { providerId: account.providerId, accountId: account.id, userId: account.userId },
 			headers: request.headers,
 		});
 		

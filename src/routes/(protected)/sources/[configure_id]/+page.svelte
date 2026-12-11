@@ -13,7 +13,7 @@ const mod = {
 	onChange: sel => raw = JSON.stringify(sel),
 
 	unlink: async () => {
-		await unlinkAccount(data.account);
+		await unlinkAccount({ accountId: data.account.id });
 		return goto('/sources');
 	},
 
@@ -21,6 +21,8 @@ const mod = {
 
 import Svelecte from 'svelecte';
 </script>
+
+{#if data.maxItems }
 
 <form method="POST">
 
@@ -47,6 +49,12 @@ import Svelecte from 'svelecte';
 <input type="submit" value="Continue" />
 
 </form>
+
+{:else}
+
+<p>This account is connected.</p>
+
+{/if}
 
 <hr>
 

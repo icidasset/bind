@@ -38,8 +38,11 @@ export async function load({ url, request }) {
 		title: 'Authorize',
 		redirect_uri: params.redirect_uri,
 		client_id: params.client_id,
-		scopes: logic.parseScopes(params.scope),
-		depots: (await depot.options(request)).filter(e => !e._subsources || e._subsources.length),
+      scopes: logic.parseScopes(params.scope),
+
+		// Only offer usable sources: no-credential providers (local custody), linked
+		// credential providers (Dropbox), and providers with a selected subsource (GitHub/Gitea).
+		depots: (await depot.options(request)).filter(e => !e.credentials || e.account).filter(e => !e._subsources || e._subsources.length),
 	};
 };
 
@@ -48,7 +51,7 @@ import { redirect } from '@sveltejs/kit';
 
 /** @satisfies {import('./$types').Actions} */
 export const actions = {
-	
+
 	default: async ({ request, url }) => {
 		const formData = await request.formData();
 

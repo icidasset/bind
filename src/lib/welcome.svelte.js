@@ -4,4 +4,4 @@ export const state = $state({
 	storedUsers: null,
 });
 
-db.collection('user').hydrating.getItems().then(e => state.storedUsers = e.length);
+export const ready = db.collection('user').hydrating.getItems().then(e => state.storedUsers = e.length);

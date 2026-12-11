@@ -1,7 +1,7 @@
 const prefix = '/storage';
 
 import { sequence } from '@sveltejs/kit/hooks';
-import { state } from '$lib/welcome.svelte.js';
+import { ready, state } from '$lib/welcome.svelte.js';
 import { redirect } from '@sveltejs/kit';
 
 import { svelteKitHandler } from 'better-auth/svelte-kit';
@@ -16,21 +16,23 @@ import hold from '$lib/hold.js';
 for (const key in hold.options)
   hold.options[key].task?.startup?.();
 import depot from '$lib/depot/auth.js';
+import { dropboxFilesystem } from '$lib/depot/dropbox/filesystem.js';
 
 export const handle = sequence(
   ({ event, resolve }) => svelteKitHandler({ event, resolve, auth, building }),
-  
+
   async ({ event, resolve }) => {
+    await ready;
     return !state.storedUsers && !event.request.url.match('/welcome') ? redirect(301, '/welcome') : resolve(event);
   },
-  
+
   async ({ event, resolve }) => {
     event.locals.authenticated = await auth.api.getSession({
       headers: event.request.headers,
     });
     return resolve(event);
   },
-  
+
   ({ event, resolve }) => {
     const { pathname } = new URL(event.request.url);
     if (!pathname.startsWith(prefix))
@@ -40,6 +42,16 @@ export const handle = sequence(
       getScope: oauth.getScope,
       async getFS ({ handle, token }) {
         const authorization = await oauth.authorization(handle, token);
+
+        // Dropbox
+        if (authorization && authorization.data.depotId === 'dropbox')
+          return dropboxFilesystem({
+            request: event.request,
+            auth,
+            hold,
+          });
+
+        // Local custody
         if (authorization && authorization.data.depotId !== 'local_custody') {
           const refs = await depot.refs(authorization.data.depotId);
           const id = hold.identifier(refs.account.providerId);
@@ -51,7 +63,7 @@ export const handle = sequence(
 
             if (id === 'github_api') {
               const { accessToken } = await auth.api.getAccessToken({
-                body: { providerId: refs.account.providerId, accountId: refs.account.accountId, userId: refs.account.userId },
+                body: { providerId: refs.account.providerId, accountId: refs.account.id, userId: refs.account.userId },
                 headers: event.request.headers,
               });
 
@@ -68,9 +80,9 @@ export const handle = sequence(
       },
     }), prefix)({ event, resolve })
   },
-  
+
   glue.util.sveltekit(glue.webfinger({
     storagePath: handle => `${ prefix }/${ handle }`,
     authPath: '/authorize',
-  })),  
+  })),
 );

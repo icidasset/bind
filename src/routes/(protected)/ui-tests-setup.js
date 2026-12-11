@@ -8,6 +8,7 @@ test('setup', async ({ page }) => {
   const account = stub.account();
 
   await page.goto('/signup');
+  await page.locator('html[data-hydrated="true"]').waitFor();
 
   await page.locator('#email').fill(account.email);
   await page.locator('#password').fill(account.password);

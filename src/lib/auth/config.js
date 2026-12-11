@@ -13,7 +13,7 @@ import { env } from '$env/dynamic/private';
 import oauth from '$lib/auth/oauth-implicit.js';
 import local_disk from '$lib/hold/local_disk.js';
 import depot from '$lib/depot.js';
-import { state } from '$lib/welcome.svelte.js';
+import { ready, state } from '$lib/welcome.svelte.js';
 import db from '$lib/database.js';
 
 export const auth = betterAuth({
@@ -37,6 +37,17 @@ export const auth = betterAuth({
   },
 
   socialProviders: {
+    dropbox: {
+      clientId: process.env.DROPBOX_CLIENT_ID,
+      clientSecret: process.env.DROPBOX_CLIENT_SECRET,
+      accessType: 'offline',
+      scope: [
+        'files.content.read',
+        'files.content.write',
+        'files.metadata.read',
+        'files.metadata.write',
+      ],
+    },
     github: {
       clientId: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
@@ -104,21 +115,40 @@ export const auth = betterAuth({
           };
         },
         '/unlink-account': async () => {
-          const { accessToken } = await auth.api.getAccessToken({
-            body: { providerId: ctx.body.providerId, accountId: ctx.body.accountId },
+          const account = (await auth.api.listUserAccounts({
             headers: ctx.headers,
-          });
+          })).find(e => e.id === ctx.body.accountId);
 
-          const params = {
-            github: {
-              clientId: process.env.GITHUB_CLIENT_ID,
-              clientSecret: process.env.GITHUB_CLIENT_SECRET,
-              accessToken,
-            },
-          }[ctx.body.providerId];
+          // better-auth only sends the local account ID; resolve the provider so
+          // we can revoke its token before the account is unlinked.
+          if (account && ['github', 'dropbox'].includes(account.providerId)) {
+            const { accessToken } = await auth.api.getAccessToken({
+              body: {
+                providerId: account.providerId,
+                accountId: account.id,
+                userId: account.userId,
+              },
+              headers: ctx.headers,
+            });
 
-          if (params)
-            await depot.endpoint(ctx.body.providerId).invalidate(params);
+            // Provider-specific revocation payload: GitHub needs the OAuth app
+            // credentials, while Dropbox revokes the bearer token directly.
+            const params = {
+              github: {
+                clientId: process.env.GITHUB_CLIENT_ID,
+                clientSecret: process.env.GITHUB_CLIENT_SECRET,
+                accessToken,
+              },
+              dropbox: {
+                accessToken,
+              },
+            }[account.providerId];
+
+            if (params)
+              await depot.endpoint(account.providerId).invalidate(params);
+          }
+
+          return { context: ctx };
         },
       }[ctx.path]].filter(e => !!e).map(e => e()));
 
@@ -131,7 +161,8 @@ export const auth = betterAuth({
       if (!ctx.path.startsWith('/sign-up'))
         return
 
-      // null means not loaded
+      await ready;
+
       if (state.storedUsers !== 0)
         return
 

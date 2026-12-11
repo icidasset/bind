@@ -139,4 +139,5 @@ In case of [SSL issues](https://coolify.io/docs/troubleshoot/dns-and-domains/let
 | - | - |
 | `BIND_SECRET` | configured automatically; used by [Better Auth](https://better-auth.com/docs/reference/options#secret) to encrypt credentials; generate via `openssl rand -hex 32` or [online](https://www.better-auth.com/docs/installation). |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | create a new [OAuth App](https://github.com/settings/developers) and set these credentials to enable connecting GitHub accounts. |
+| `DROPBOX_CLIENT_ID`, `DROPBOX_CLIENT_SECRET` | create a [scoped Dropbox app](https://www.dropbox.com/developers/apps) with **App Folder** access and the `files.content.read`, `files.content.write`, `files.metadata.read`, and `files.metadata.write` permissions; add `https://[your domain]/api/auth/callback/dropbox` as a redirect URI. |
 | `DISABLE_CUSTODY` | set to `disable` to hide `Local disk` as a data source. |

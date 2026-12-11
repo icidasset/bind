@@ -5,7 +5,12 @@ import '$lib/component/zero-data.css';
 import './style.css';
 import { version } from '$app/environment';
 import { page } from '$app/state';
+import { onMount } from 'svelte';
 let { children } = $props();
+
+onMount(() => {
+	document.documentElement.dataset.hydrated = 'true';
+});
 </script>
 
 <svelte:head>
