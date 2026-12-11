@@ -7,6 +7,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const metaSuffix = '.meta.json';
 
+const _etag = stat => `${ stat.mtime.toJSON() }${ Math.random().toString(36).slice(2, 7) }`;
+
 import { env } from '$env/dynamic/private';
 const folder = path.join(env.DATA_DIRECTORY || __dirname, '__hold/local_disk');
 
@@ -33,15 +35,17 @@ const mod = {
 			fs.writeFileSync(_target, meta['Content-Type'].startsWith('application/json') ? JSON.stringify(data) : Buffer.from(data));
 
 			const stat = fs.statSync(_target);
+			const ETag = _etag(stat);
+
 			fs.writeFileSync(this._metaPath(_target), JSON.stringify(Object.assign(meta, {
-				ETag: stat.mtime.toJSON(),
+				ETag,
 				'Content-Length': Buffer.isBuffer(data) ? data.length : stat.size,
 				'Last-Modified': stat.mtime.toUTCString(),
 			})));
 
 			breadcrumbs.forEach(e => {
 				fs.writeFileSync(this._metaPath(this._localPath(e) + '/'), JSON.stringify({
-					ETag: stat.mtime.toJSON(),
+					ETag,
 				}));
 			});
 		},

@@ -37,8 +37,10 @@ describe('filesystem', () => {
 
 			const _target = filesystem._localPath(target);
 			const stat = fs.statSync(_target);
+			const { ETag } = meta;
+			expect(ETag.slice(0, -5)).toEqual(stat.mtime.toJSON());
 			expect(meta).toEqual(Object.assign(stub.headers(contentType), {
-				ETag: stat.mtime.toJSON(),
+				ETag,
 				'Content-Length': stat.size,
 				'Last-Modified': stat.mtime.toUTCString(),
 			}));
@@ -46,7 +48,7 @@ describe('filesystem', () => {
 			expect(JSON.parse(fs.readFileSync(filesystem._metaPath(_target), 'utf8'))).toEqual({
 				'Content-Length': stat.size,
 				'Content-Type': contentType,
-				ETag: stat.mtime.toJSON(),
+				ETag,
 				'Last-Modified': stat.mtime.toUTCString(),
 			});
 		});
@@ -66,8 +68,10 @@ describe('filesystem', () => {
 
 			const _target = filesystem._localPath(target);
 			const stat = fs.statSync(_target);
+			const { ETag } = meta;
+			expect(ETag.slice(0, -5)).toEqual(stat.mtime.toJSON());
 			expect(meta).toEqual(Object.assign(stub.headers(contentType), {
-				ETag: stat.mtime.toJSON(),
+				ETag,
 				'Content-Length': stat.size,
 				'Last-Modified': stat.mtime.toUTCString(),
 			}));
@@ -75,7 +79,7 @@ describe('filesystem', () => {
 			expect(JSON.parse(fs.readFileSync(filesystem._metaPath(_target), 'utf8'))).toEqual({
 				'Content-Length': stat.size,
 				'Content-Type': contentType,
-				ETag: stat.mtime.toJSON(),
+				ETag,
 				'Last-Modified': stat.mtime.toUTCString(),
 			});
 		});
@@ -93,7 +97,7 @@ describe('filesystem', () => {
 			expect(fs.readFileSync(filesystem._localPath(target), 'utf8')).toEqual(data);
 			breadcrumbs.forEach(e => {
 				e = filesystem._localPath(e) + '/';
-				expect(JSON.parse(fs.readFileSync(filesystem._metaPath(e), 'utf8')).ETag.slice(0, -5)).toEqual(fs.statSync(e).mtime.toJSON().slice(0, -5));
+				expect(JSON.parse(fs.readFileSync(filesystem._metaPath(e), 'utf8')).ETag.slice(0, 19)).toEqual(fs.statSync(e).mtime.toJSON().slice(0, 19));
 			});
 		});
 
@@ -195,10 +199,12 @@ describe('filesystem', () => {
 			});
 			const _target = filesystem._localPath(target);
 			const stat = fs.statSync(_target);
-			expect(filesystem.meta({ target })).toEqual({
+			const meta = filesystem.meta({ target });
+			expect(meta.ETag.slice(0, -5)).toEqual(stat.mtime.toJSON());
+			expect(meta).toEqual({
 				'Content-Length': stat.size,
 				'Content-Type': contentType,
-				ETag: stat.mtime.toJSON(),
+				ETag: meta.ETag,
 				'Last-Modified': stat.mtime.toUTCString(),
 			});
 		});
@@ -216,7 +222,7 @@ describe('filesystem', () => {
 			});
 			expect(filesystem.meta({
 				target: parent + '/',
-			}).ETag.slice(0, -5)).toEqual(fs.statSync(filesystem._localPath(breadcrumbs[0])).mtime.toJSON().slice(0, -5));
+			}).ETag.slice(0, 19)).toEqual(fs.statSync(filesystem._localPath(breadcrumbs[0])).mtime.toJSON().slice(0, 19));
 		});
 
 	});
