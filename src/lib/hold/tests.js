@@ -5,6 +5,10 @@ describe('identifier', () => {
 
 	test('unknown', () => {
 		expect(() => mod.identifier(Math.random().toString())).toThrow(/unknown depot/);
+  });
+
+	test('dropbox', () => {
+		expect(mod.identifier('dropbox')).toEqual('dropbox_api');
 	});
 
 	test('local_custody', () => {

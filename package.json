@@ -8,6 +8,7 @@
     "env:test": "npm start -- --mode testing",
     "test": "npm run test:ui && npm run test:unit -- --run",
     "test:ui": "playwright test",
+    "test:ui:attach": "playwright test --config=playwright.attach.config.js",
     "test:ui:watch": "playwright test --ui",
     "test:unit": "vitest"
   },

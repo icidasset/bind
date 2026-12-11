@@ -6,6 +6,7 @@ const mod = {
 
 	identifier: e => {
 		const mapped = {
+			dropbox: 'dropbox_api',
 			github: 'github_api',
 			local_custody: 'local_disk',
 		}[e];

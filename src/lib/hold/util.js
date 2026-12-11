@@ -29,16 +29,16 @@ const mod = {
 	},
 	__guessHTML: e => e.startsWith('<!DOCTYPE html>'),
 
-	async _guessType (buffer, basename) {
+	async _guessType (bytes, basename) {
 		let type;
 
 		if (type = mime.getType(basename))
 			return type;
 
-		if (type = await fileTypeFromBuffer(buffer))
+		if (type = await fileTypeFromBuffer(bytes))
 			return type.mime;
 
-		const string = buffer.toString('utf8');
+		const string = new TextDecoder().decode(bytes);
 
 		if (mod.__guessJSON(string))
 			return 'application/json';
