@@ -38,8 +38,8 @@ export const auth = betterAuth({
 
   socialProviders: {
     dropbox: {
-      clientId: process.env.DROPBOX_CLIENT_ID,
-      clientSecret: process.env.DROPBOX_CLIENT_SECRET,
+      clientId: env.DROPBOX_CLIENT_ID,
+      clientSecret: env.DROPBOX_CLIENT_SECRET,
       accessType: 'offline',
       scope: [
         'files.content.read',
@@ -49,8 +49,8 @@ export const auth = betterAuth({
       ],
     },
     github: {
-      clientId: process.env.GITHUB_CLIENT_ID,
-      clientSecret: process.env.GITHUB_CLIENT_SECRET,
+      clientId: env.GITHUB_CLIENT_ID,
+      clientSecret: env.GITHUB_CLIENT_SECRET,
       scope: ['repo'],
     },
   },
@@ -71,9 +71,9 @@ export const auth = betterAuth({
       config: [
         {
           providerId: 'gitea_selfhosted',
-          clientId: process.env.GITEA_CLIENT_ID,
-          clientSecret: process.env.GITEA_CLIENT_SECRET,
-          discoveryUrl: process.env.GITEA_DISCOVERY_URL,
+          clientId: env.GITEA_CLIENT_ID,
+          clientSecret: env.GITEA_CLIENT_SECRET,
+          discoveryUrl: env.GITEA_DISCOVERY_URL,
           scopes: [
             'read:user',
             'read:repository',
@@ -124,7 +124,6 @@ export const auth = betterAuth({
           if (account && ['github', 'dropbox'].includes(account.providerId)) {
             const { accessToken } = await auth.api.getAccessToken({
               body: {
-                providerId: account.providerId,
                 accountId: account.id,
                 userId: account.userId,
               },
@@ -135,8 +134,8 @@ export const auth = betterAuth({
             // credentials, while Dropbox revokes the bearer token directly.
             const params = {
               github: {
-                clientId: process.env.GITHUB_CLIENT_ID,
-                clientSecret: process.env.GITHUB_CLIENT_SECRET,
+                clientId: env.GITHUB_CLIENT_ID,
+                clientSecret: env.GITHUB_CLIENT_SECRET,
                 accessToken,
               },
               dropbox: {

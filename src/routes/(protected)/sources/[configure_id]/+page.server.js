@@ -39,7 +39,7 @@ export async function load({ request, params, url }) {
 	};
 
   const { accessToken } = await auth.api.getAccessToken({
-  	body: { providerId: account.providerId, accountId: account.id, userId: account.userId },
+  	body: { accountId: account.id, userId: account.userId },
   	headers: request.headers,
   });
   
@@ -99,7 +99,7 @@ export const actions = {
 		})));
 
 		const { accessToken } = await auth.api.getAccessToken({
-			body: { providerId: account.providerId, accountId: account.id, userId: account.userId },
+			body: { accountId: account.id, userId: account.userId },
 			headers: request.headers,
 		});
 		

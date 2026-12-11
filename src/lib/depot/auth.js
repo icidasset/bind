@@ -2,21 +2,22 @@ import depot from '$lib/depot.js';
 
 import db from '$lib/database.js';
 import { auth } from '$lib/auth/config';
+import { env } from '$env/dynamic/private';
 
 const mod = {
 
 	options: async request => {
 		const subsources = await db.collection('datasource').hydrating.getItems();
 		const accounts = await auth.api.listUserAccounts({ headers: request.headers });
-		return Object.values(depot.options).filter(e => !(e.credentials || []).filter(e => !process.env[e]).length).filter(e => {
+		return Object.values(depot.options).filter(e => !(e.credentials || []).filter(e => !env[e]).length).filter(e => {
 			if (e.meta.id === 'gitea_selfhosted') {
-				if (!process.env.GITEA_ACCOUNT)
+				if (!env.GITEA_ACCOUNT)
 					return true;
 
-				return accounts.map(e => e.id).includes(process.env.GITEA_ACCOUNT);
+				return accounts.map(e => e.id).includes(env.GITEA_ACCOUNT);
 			}
 
-			if (e.meta.id === 'local_custody' && process.env.DISABLE_CUSTODY === 'disable')
+			if (e.meta.id === 'local_custody' && env.DISABLE_CUSTODY === 'disable')
 				return false;
 
 			return true;
@@ -31,6 +32,18 @@ const mod = {
 
 			return e;
 		});
+	},
+
+	// Resolve a provider account from a remoteStorage handle without relying on
+	// the request session: /storage requests use a Bearer token and may not
+	// carry the session cookie needed by auth.api.listUserAccounts().
+	account: async (providerId, username) => {
+		const user = (await db.collection('user').hydrating.getItems()).filter(e => e.username === username).shift();
+
+		if (!user)
+			return;
+
+		return (await db.collection('account').hydrating.getItems()).filter(e => e.providerId === providerId && e.userId === user.id).shift();
 	},
 
 	_datasource: async id => (await db.collection('datasource').hydrating.getItems()).filter(e => e.id === id).shift(),

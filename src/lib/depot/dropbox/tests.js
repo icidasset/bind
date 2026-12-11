@@ -42,13 +42,7 @@ describe('invalidate', () => {
 
 describe('dropboxFilesystem', () => {
 
-	const request = {
-		headers: new Headers({
-			cookie: 'session',
-		}),
-	};
-
-	const _mocks = ({ accounts = [], accessToken = 'token' } = {}) => {
+	const _mocks = ({ accessToken = 'token' } = {}) => {
 		const filesystem = vi.fn(params => ({
 			filesystem: params,
 		}));
@@ -57,7 +51,6 @@ describe('dropboxFilesystem', () => {
 			auth: {
 				api: {
 					getAccessToken: vi.fn(async () => ({ accessToken })),
-					listUserAccounts: vi.fn(async () => accounts),
 				},
 			},
 			hold: {
@@ -77,7 +70,6 @@ describe('dropboxFilesystem', () => {
 		await expect(dropboxFilesystem({
 			auth,
 			hold,
-			request,
 		})).rejects.toThrow('dropbox account not found');
 
 		expect(auth.api.getAccessToken).not.toHaveBeenCalled();
@@ -92,16 +84,13 @@ describe('dropboxFilesystem', () => {
 		};
 
 		const { auth, hold, filesystem } = _mocks({
-			accounts: [{
-				providerId: 'github',
-			}, account],
 			accessToken: 'access-token',
 		});
 
 		expect(await dropboxFilesystem({
 			auth,
 			hold,
-			request,
+			account,
 		})).toEqual({
 			filesystem: {
 				token: 'access-token',
@@ -109,16 +98,11 @@ describe('dropboxFilesystem', () => {
 			},
 		});
 
-		expect(auth.api.listUserAccounts).toHaveBeenCalledWith({
-			headers: request.headers,
-		});
 		expect(auth.api.getAccessToken).toHaveBeenCalledWith({
 			body: {
-				providerId: 'dropbox',
 				accountId: 'local-account',
 				userId: 'user',
 			},
-			headers: request.headers,
 		});
 		expect(filesystem).toHaveBeenCalledWith({
 			token: 'access-token',

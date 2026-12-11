@@ -1,3 +1,5 @@
+import { env } from '$env/dynamic/private';
+
 const mod = {
 
 	meta: {
@@ -13,7 +15,7 @@ const mod = {
 		'GITEA_URL',
 	],
 
-	apiURL: e => process.env.GITEA_URL + '/api/v1' + e,
+	apiURL: e => env.GITEA_URL + '/api/v1' + e,
 
 	repos: {
 
@@ -26,7 +28,7 @@ const mod = {
 		}),
 
 		data: json => json.filter(e => !e.archived && !e.template).map(e => {
-			const cloneURL = `${ process.env.GITEA_URL }/${ e.full_name }.git`;
+			const cloneURL = `${ env.GITEA_URL }/${ e.full_name }.git`;
 			return {
 				id: e.id.toString(),
 				name: e.name,

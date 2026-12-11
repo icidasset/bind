@@ -46,9 +46,9 @@ export const handle = sequence(
         // Dropbox
         if (authorization && authorization.data.depotId === 'dropbox')
           return dropboxFilesystem({
-            request: event.request,
             auth,
             hold,
+            account: await depot.account('dropbox', handle),
           });
 
         // Local custody
@@ -63,7 +63,7 @@ export const handle = sequence(
 
             if (id === 'github_api') {
               const { accessToken } = await auth.api.getAccessToken({
-                body: { providerId: refs.account.providerId, accountId: refs.account.id, userId: refs.account.userId },
+                body: { accountId: refs.account.id, userId: refs.account.userId },
                 headers: event.request.headers,
               });
 
