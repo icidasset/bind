@@ -65,35 +65,74 @@ describe('unquote', () => {
 
 describe('targetFromPath', () => {
 
-	test('app folder', () => {
+	test('app folder root', () => {
 		expect(targetFromPath('', '/')).toEqual('/');
-		expect(targetFromPath('', '/foo')).toEqual('/foo');
 	});
 
-	test('rooted', () => {
-		expect(targetFromPath('/Bind', '/Bind')).toEqual('/');
-		expect(targetFromPath('/Bind', '/Bind/foo')).toEqual('/foo');
-		expect(targetFromPath('/Bind', '/Other/foo')).toEqual('/Other/foo');
+	test('app folder target', () => {
+		const target = `/${ stub.ulid() }`;
+
+		expect(targetFromPath('', target)).toEqual(target);
+	});
+
+	test('rooted root', () => {
+		const root = `/${ stub.ulid() }`;
+
+		expect(targetFromPath(root, root)).toEqual('/');
+	});
+
+	test('rooted target', () => {
+		const root = `/${ stub.ulid() }`;
+		const target = `/${ stub.ulid() }`;
+
+		expect(targetFromPath(root, `${ root }${ target }`)).toEqual(target);
+	});
+
+	test('outside root', () => {
+		const root = `/${ stub.ulid() }`;
+		const target = `/${ stub.ulid() }/${ stub.ulid() }`;
+
+		expect(targetFromPath(root, target)).toEqual(target);
 	});
 
 });
 
 describe('filesystem', () => {
 
-
 	test('default root', () => {
 		const filesystem = mod.filesystem({ token: stub.ulid() });
 
 		expect(filesystem._path('/')).toEqual('');
-		expect(filesystem._path('/foo')).toEqual('/foo');
 	});
 
-	test('rooted paths', () => {
-		const filesystem = mod.filesystem({ token: stub.ulid(), root: '/Bind' });
+	test('default root target', () => {
+		const filesystem = mod.filesystem({ token: stub.ulid() });
+		const target = `/${ stub.ulid() }`;
 
-		expect(filesystem._path('/')).toEqual('/Bind');
-		expect(filesystem._path('/foo/')).toEqual('/Bind/foo');
-		expect(filesystem._path('/foo/bar')).toEqual('/Bind/foo/bar');
+		expect(filesystem._path(target)).toEqual(target);
+	});
+
+	test('rooted root', () => {
+		const root = `/${ stub.ulid() }`;
+		const filesystem = mod.filesystem({ token: stub.ulid(), root });
+
+		expect(filesystem._path('/')).toEqual(root);
+	});
+
+	test('rooted target', () => {
+		const root = `/${ stub.ulid() }`;
+		const target = `/${ stub.ulid() }`;
+		const filesystem = mod.filesystem({ token: stub.ulid(), root });
+
+		expect(filesystem._path(`${ target }/`)).toEqual(`${ root }${ target }`);
+	});
+
+	test('rooted nested target', () => {
+		const root = `/${ stub.ulid() }`;
+		const target = `/${ stub.ulid() }/${ stub.ulid() }`;
+		const filesystem = mod.filesystem({ token: stub.ulid(), root });
+
+		expect(filesystem._path(target)).toEqual(`${ root }${ target }`);
 	});
 
 	describe('put', () => {
