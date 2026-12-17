@@ -173,7 +173,7 @@ describe('filesystem', () => {
 
 		test('blob', async () => {
 			const target = stub._target();
-			const data = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from(stub.ulid())]);
+			const data = stub.zip();
 			const contentType = 'application/octet-stream';
 			const meta = stub.headers(contentType);
 
@@ -187,10 +187,7 @@ describe('filesystem', () => {
 				autorename: false,
 				mute: true,
 			}))
-			  .post('/2/files/upload', body => {
-			  	expect(Buffer.from(body).equals(data)).toBe(true);
-			  	return true;
-			  })
+			  .post('/2/files/upload', data)
 			  .reply(200, {
 			    rev,
 			    size,
