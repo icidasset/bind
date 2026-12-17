@@ -10,8 +10,6 @@ const content = new URL(contentURL).origin;
 
 const filesystem = () => mod.filesystem({ token: stub.ulid(), root: '' });
 
-const _target = () => `/${ stub.ulid() }/${ stub.basename() }`;
-
 const _headers = e => ({
 	reqheaders: {
 		'Dropbox-API-Arg': encodeArg(e),
@@ -138,7 +136,7 @@ describe('filesystem', () => {
 	describe('put', () => {
 
 		test('string', async () => {
-			const target = _target();
+			const target = stub._target();
 			const data = Math.random().toString();
 			const contentType = 'text/plain';
 			const meta = stub.headers(contentType);
@@ -174,7 +172,7 @@ describe('filesystem', () => {
 		});
 
 		test('blob', async () => {
-			const target = _target();
+			const target = stub._target();
 			const data = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from(stub.ulid())]);
 			const contentType = 'application/octet-stream';
 			const meta = stub.headers(contentType);
@@ -213,7 +211,7 @@ describe('filesystem', () => {
 		});
 
 		test('ETag', async () => {
-			const target = _target();
+			const target = stub._target();
 			const data = Math.random().toString();
 			const ETag = stub.ulid();
 			const meta = Object.assign(stub.headers('text/plain'), { ETag });
@@ -327,7 +325,7 @@ describe('filesystem', () => {
 	describe('get', () => {
 
 		test('string', async () => {
-			const target = _target();
+			const target = stub._target();
 			const data = Math.random().toString();
 
 			nock(content, _headers({
@@ -343,7 +341,7 @@ describe('filesystem', () => {
 		});
 
 		test('blob', async () => {
-			const target = _target();
+			const target = stub._target();
 			const data = stub.buffer();
 
 			nock(content, _headers({
@@ -363,7 +361,7 @@ describe('filesystem', () => {
 	describe('meta', () => {
 
 		test('non-existant', async () => {
-			const target = _target();
+			const target = stub._target();
 
 			nock(api)
 			  .post('/2/files/get_metadata', { path: target })
@@ -906,7 +904,7 @@ describe('filesystem', () => {
 	});
 
 	test('remove', async () => {
-		const target = _target();
+		const target = stub._target();
 
 		nock(api)
 		  .post('/2/files/delete_v2', { path: target })
@@ -921,7 +919,7 @@ describe('filesystem', () => {
 	});
 
 	test('remove missing', async () => {
-		const target = _target();
+		const target = stub._target();
 
 		nock(api)
 		  .post('/2/files/delete_v2', { path: target })
@@ -1122,7 +1120,7 @@ describe('filesystem', () => {
 	describe('errors', () => {
 
 		test('put', async () => {
-			const target = _target();
+			const target = stub._target();
 
 			nock(content, _headers({
 				path: target,
@@ -1143,7 +1141,7 @@ describe('filesystem', () => {
 		});
 
 		test('get', async () => {
-			const target = _target();
+			const target = stub._target();
 
 			nock(content, _headers({
 				path: target,
@@ -1160,7 +1158,7 @@ describe('filesystem', () => {
 		});
 
 		test('meta', async () => {
-			const target = _target();
+			const target = stub._target();
 
 			nock(api)
 			  .post('/2/files/get_metadata', { path: target })
@@ -1172,7 +1170,7 @@ describe('filesystem', () => {
 		});
 
 		test('remove', async () => {
-			const target = _target();
+			const target = stub._target();
 
 			nock(api)
 			  .post('/2/files/delete_v2', { path: target })

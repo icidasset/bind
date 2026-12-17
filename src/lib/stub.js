@@ -15,6 +15,8 @@ const mod = {
 	slug: () => mod.random(),
 	
 	basename: () => `${ mod.ulid() }.txt`,
+
+	_target: () => `/${ mod.ulid() }/${ mod.basename() }`,
 	
 	headers: contentType => ({
 		'Content-Type': contentType,
