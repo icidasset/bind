@@ -1,12 +1,12 @@
 import { describe, test, expect } from 'vitest';
 import mod from '../dropbox_api.js';
-import { encodeArg, parentPath, path, targetFromPath, unquote } from './common.js';
+import { apiURL, contentURL, encodeArg, parentPath, path, targetFromPath, unquote } from './common.js';
 import { hashETag } from './folder-etag.js';
 import nock from 'nock';
 import stub from '$lib/stub.js';
 
-const api = 'https://api.dropboxapi.com';
-const content = 'https://content.dropboxapi.com';
+const api = new URL(apiURL).origin;
+const content = new URL(contentURL).origin;
 
 const filesystem = () => mod.filesystem({ token: stub.ulid(), root: '' });
 
