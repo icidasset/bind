@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+import util from '../../util.js';
 import { folderKey, normalize, targetFromPath } from './common.js';
 
 /** @type {Map<string, string>} */
@@ -41,7 +42,7 @@ export async function folderETag(namespace, root, target, list) {
 		entry['.tag'] === 'folder' ? await folderETag(namespace, root, `${ normalize(target) }/${ entry.name }`, list) : entry.rev,
 	]));
 
-	parts.sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
+	parts.sort(util.sort.asc(e => e[1]));
 
 	const etag = await hashETag(JSON.stringify(parts));
 	cache.set(id, etag);
@@ -125,7 +126,7 @@ export async function seedFolderETags(namespace, root, entries) {
 			entry['.tag'] === 'folder' ? await hashFolder(entry.target) : entry.rev,
 		]));
 
-		parts.sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0);
+		parts.sort(util.sort.asc(e => e[1]));
 
 		const etag = await hashETag(JSON.stringify(parts));
 		cache.set(key(namespace, root, target), etag);
