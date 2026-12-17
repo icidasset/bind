@@ -12,6 +12,8 @@ import { building } from '$app/environment';
 import { env } from '$env/dynamic/private';
 import oauth from '$lib/auth/oauth-implicit.js';
 import local_disk from '$lib/hold/local_disk.js';
+import { clearCursor } from '$lib/hold/dropbox_api/cursor.js';
+import { clearFolderETags } from '$lib/hold/dropbox_api/folder-etag.js';
 import depot from '$lib/depot.js';
 import { ready, state } from '$lib/welcome.svelte.js';
 import db from '$lib/database.js';
@@ -145,6 +147,11 @@ export const auth = betterAuth({
 
             if (params)
               await depot.endpoint(account.providerId).invalidate(params);
+
+            if (account.providerId === 'dropbox') {
+              clearFolderETags(account.accountId, '');
+              clearCursor(account.accountId, '');
+            }
           }
 
           return { context: ctx };
