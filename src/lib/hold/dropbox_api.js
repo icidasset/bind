@@ -19,7 +19,6 @@ import {
 
 import {
 	deletePath,
-	eraseFiles,
 	getMetadata,
 	listEntries,
 	uploadFile,
@@ -185,12 +184,10 @@ const mod = {
 		},
 
 		/**
-		 * Deletes all data under `root`, or the folder's contents in App Folder mode.
+		 * Clears local ETag and cursor caches; does not modify Dropbox data.
 		 * @returns {Promise<void>}
 		 */
 		async erase () {
-			await eraseFiles(token, this._path('/'), Boolean(normalize(root)));
-
 			clearFolderETags(key, root);
 			clearCursor(key, root);
 			this._synced = false;

@@ -1180,74 +1180,50 @@ describe('filesystem', () => {
 			await expect(filesystem().list({ target: folder })).rejects.toThrow('server_error');
 		});
 
-		test('erase', async () => {
-			nock(api)
-			  .post('/2/files/delete_v2', { path: '/Bind' })
-			  .reply(500, {
-			    error_summary: 'server_error/..',
-			  });
-
-			await expect(mod.filesystem({
-				token: stub.ulid(),
-				root: '/Bind',
-			}).erase()).rejects.toThrow('server_error');
-		});
-
 	});
 
 	describe('erase', () => {
 
-		test('app folder', async () => {
-			const file = stub.basename();
-			const folder = stub.ulid();
+		test('clears cache and cursor without modifying Dropbox', async () => {
+			const folder = `/${ stub.ulid() }`;
+			const name = stub.basename();
+			const rev = stub.ulid();
+			const filesystem = mod.filesystem({ token: stub.ulid(), root: '' });
 
 			nock(api)
-			  .post('/2/files/list_folder', body => {
-			  	expect(body.path).toEqual('');
-			  	return true;
-			  })
+			  .post('/2/files/get_metadata', { path: folder })
+			  .twice()
 			  .reply(200, {
-			  	entries: [{
-			  		'.tag': 'file',
-			  		name: file,
-			  		rev: stub.ulid(),
-			  		size: stub.size(),
-			  		server_modified: new Date().toJSON(),
-			  	}, {
-			  		'.tag': 'folder',
-			  		name: folder,
-			  		id: `id:${ stub.ulid() }`,
-			  	}],
-			    cursor: stub.ulid(),
-			    has_more: false,
+			    '.tag': 'folder',
 			  });
 
-			nock(api)
-			  .post('/2/files/delete_v2', { path: `/${ file }` })
-			  .reply(200, {
-			    metadata: {},
-			  });
+			_init([{
+				'.tag': 'folder',
+				name: folder.slice(1),
+				path_display: folder,
+			}]);
 
-			nock(api)
-			  .post('/2/files/delete_v2', { path: `/${ folder }` })
-			  .reply(200, {
-			    metadata: {},
-			  });
+			_init([{
+				'.tag': 'folder',
+				name: folder.slice(1),
+				path_display: folder,
+			}, {
+				'.tag': 'file',
+				name,
+				rev,
+				path_display: `${ folder }/${ name }`,
+			}]);
 
-			expect(await filesystem().erase()).toBe(undefined);
-		});
+			const before = await filesystem.meta({ target: folder + '/', isFolderRequest: true });
 
-		test('root', async () => {
-			nock(api)
-			  .post('/2/files/delete_v2', { path: '/Bind' })
-			  .reply(200, {
-			    metadata: {},
-			  });
+			await filesystem.erase();
 
-			expect(await mod.filesystem({
-				token: stub.ulid(),
-				root: '/Bind',
-			}).erase()).toBe(undefined);
+			const after = await filesystem.meta({ target: folder + '/', isFolderRequest: true });
+
+			expect(before).toEqual({ ETag: await hashETag('[]') });
+			expect(after).toEqual({
+				ETag: await hashETag(JSON.stringify([['file', name, rev]])),
+			});
 		});
 
 	});

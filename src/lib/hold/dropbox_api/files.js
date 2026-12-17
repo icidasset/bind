@@ -31,23 +31,6 @@ export async function deletePath(token, path) {
 		throw await parseError(res);
 }
 
-/**
- * Erases the data under a root path, either by deleting the root folder or its contents.
- * @param {string} token
- * @param {string} path
- * @param {boolean} rooted
- * @returns {Promise<void>}
- */
-export async function eraseFiles(token, path, rooted) {
-	if (rooted) {
-		await deletePath(token, path);
-		return;
-	}
-
-	const entries = await listEntries(token, path);
-
-	await Promise.all(entries.map(entry => deletePath(token, `${ path }/${ entry.name }`)));
-}
 
 /**
  * Reads a file's metadata, returning `null` when it does not exist.
