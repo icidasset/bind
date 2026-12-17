@@ -455,6 +455,8 @@ describe('filesystem', () => {
 
 		test('caches folder ETag', async () => {
 			const target = `/${ stub.ulid() }`;
+			const name = stub.basename();
+			const rev = stub.ulid();
 			const key = stub.ulid();
 			const cursor = stub.ulid();
 
@@ -469,9 +471,14 @@ describe('filesystem', () => {
 				'.tag': 'folder',
 				name: target.slice(1),
 				path_display: target,
+			}, {
+				'.tag': 'file',
+				name,
+				rev,
+				path_display: `${ target }/${ name }`,
 			}], cursor);
 
-			nock(api)
+			const continuation = nock(api)
 			  .post('/2/files/list_folder/continue', { cursor })
 			  .reply(200, {
 			  	entries: [],
@@ -483,7 +490,10 @@ describe('filesystem', () => {
 			const second = await mod.filesystem({ token: stub.ulid(), key, root: '' }).meta({ target: target + '/', isFolderRequest: true });
 
 			expect(first).toEqual(second);
-			expect(first).toEqual({ ETag: await hashETag('[]') });
+			expect(first).toEqual({
+				ETag: await hashETag(JSON.stringify([['file', name, rev]])),
+			});
+			expect(continuation.isDone()).toBe(true);
 		});
 
 		test('applies cursor changes', async () => {
