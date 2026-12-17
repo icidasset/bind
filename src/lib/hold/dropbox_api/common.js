@@ -192,31 +192,6 @@ export function normalize(e) {
 	return e.startsWith('/') ? e : `/${ e }`;
 }
 
-/**
- * Returns the parent folder of a remoteStorage target.
- * @param {string} target
- * @returns {string}
- */
-export function parentPath(target) {
-	const parts = normalize(target).split('/').filter(Boolean);
-
-	parts.pop();
-
-	return parts.length ? `/${ parts.join('/') }` : '/';
-}
-
-/**
- * Map a remoteStorage target to a Dropbox path under an optional root.
- * @param {string} [root]
- * @param {string} [target]
- * @returns {string}
- */
-export function path(root, target) {
-	root = normalize(root);
-	target = normalize(target);
-
-	return target ? `${ root }${ target }` : root;
-}
 
 /**
  * Convert a Dropbox path back to a remoteStorage target under `root`.

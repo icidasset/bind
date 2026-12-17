@@ -1,4 +1,6 @@
-import { folderKey, normalize, parentPath, targetFromPath } from './common.js';
+import path from 'node:path';
+
+import { folderKey, normalize, targetFromPath } from './common.js';
 
 /** @type {Map<string, string>} */
 const cache = new Map();
@@ -67,7 +69,7 @@ export async function hashETag(value) {
 export function invalidateFolderETags(namespace, root, target) {
 	cache.forEach((_, cacheKey) => cacheKey.startsWith(key(namespace, root, target)) && cache.delete(cacheKey));
 
-	let current = parentPath(target);
+	let current = path.posix.dirname(normalize(target) || '/');
 
 	while (true) {
 		cache.delete(key(namespace, root, current));
@@ -75,7 +77,7 @@ export function invalidateFolderETags(namespace, root, target) {
 		if (current === '/')
 			break;
 
-		current = parentPath(current);
+		current = path.posix.dirname(current);
 	}
 }
 
@@ -109,7 +111,7 @@ export async function seedFolderETags(namespace, root, entries) {
 			if (entry['.tag'] === 'folder')
 				ensure(target);
 
-			ensure(parentPath(target)).push(Object.assign({}, entry, { target }));
+			ensure(path.posix.dirname(normalize(target) || '/')).push(Object.assign({}, entry, { target }));
 		});
 
 	const hashFolder = async target => {

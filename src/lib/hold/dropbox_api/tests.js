@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest';
 import mod from '../dropbox_api.js';
-import { apiURL, contentURL, encodeArg, parentPath, path, targetFromPath, unquote } from './common.js';
+import { apiURL, contentURL, encodeArg, targetFromPath, unquote } from './common.js';
 import { hashETag } from './folder-etag.js';
 import nock from 'nock';
 import stub from '$lib/stub.js';
@@ -62,33 +62,6 @@ describe('unquote', () => {
 
 });
 
-describe('parentPath', () => {
-
-	test('root', () => {
-		expect(parentPath('/')).toEqual('/');
-	});
-
-	test('target', () => {
-		expect(parentPath('/foo')).toEqual('/');
-		expect(parentPath('/foo/bar/')).toEqual('/foo');
-	});
-
-});
-
-describe('path', () => {
-
-	test('root', () => {
-		expect(path('', '/')).toEqual('');
-		expect(path('/Bind/', '/')).toEqual('/Bind');
-	});
-
-	test('target', () => {
-		expect(path('', '/foo/')).toEqual('/foo');
-		expect(path('/Bind', '/foo/')).toEqual('/Bind/foo');
-		expect(path('/Bind', '/foo/bar')).toEqual('/Bind/foo/bar');
-	});
-
-});
 
 describe('targetFromPath', () => {
 
@@ -109,7 +82,18 @@ describe('filesystem', () => {
 
 
 	test('default root', () => {
-		expect(mod.filesystem({ token: stub.ulid() })._path('/foo')).toEqual('/foo');
+		const filesystem = mod.filesystem({ token: stub.ulid() });
+
+		expect(filesystem._path('/')).toEqual('');
+		expect(filesystem._path('/foo')).toEqual('/foo');
+	});
+
+	test('rooted paths', () => {
+		const filesystem = mod.filesystem({ token: stub.ulid(), root: '/Bind' });
+
+		expect(filesystem._path('/')).toEqual('/Bind');
+		expect(filesystem._path('/foo/')).toEqual('/Bind/foo');
+		expect(filesystem._path('/foo/bar')).toEqual('/Bind/foo/bar');
 	});
 
 	describe('put', () => {

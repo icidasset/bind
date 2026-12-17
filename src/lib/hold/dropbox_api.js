@@ -1,9 +1,10 @@
+import path from 'node:path';
+
 import {
 	contentType as guessContentType,
 	decode,
 	download,
 	normalize,
-	path,
 } from './dropbox_api/common.js';
 
 import {
@@ -56,7 +57,12 @@ const mod = {
 		 * @param {string} target
 		 * @returns {string}
 		 */
-		_path: target => path(root, target),
+		_path: target => {
+			const rootPath = normalize(root);
+			const targetPath = normalize(target);
+
+			return targetPath ? path.posix.join(rootPath || '/', targetPath) : rootPath;
+		},
 
 		/**
 		 * Synchronizes the Merkle cache with Dropbox using the root cursor.
