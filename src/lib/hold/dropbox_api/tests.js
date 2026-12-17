@@ -139,7 +139,7 @@ describe('filesystem', () => {
 
 		test('string', async () => {
 			const target = _target();
-			const data = stub.ulid() + stub.ulid();
+			const data = Math.random().toString();
 			const contentType = 'text/plain';
 			const meta = stub.headers(contentType);
 
@@ -153,10 +153,7 @@ describe('filesystem', () => {
 				autorename: false,
 				mute: true,
 			}))
-			  .post('/2/files/upload', body => {
-			  	expect(Buffer.from(body).toString()).toBe(data);
-			  	return true;
-			  })
+			  .post('/2/files/upload', data)
 			  .reply(200, {
 			    rev,
 			    size,
